@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>▶</title>
+<meta name="claude:search" content="YouTube配信の切り抜きタイムスタンプ集。名前で検索したりタグで絞り込んだりして、選ぶと動画の該当部分へ移動する一覧ページ。編集できる人はタイトルやタグを変更できる。">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#D7FAD7;--card:#fff;--tx:#2b2622;--sub:#7a716a;--ac:#d9534f;--bd:#e7e0d8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:16px 16px 120px}
+.note{color:var(--sub);font-size:.9rem;margin:0 0 12px}
+input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;font-size:.85rem;cursor:pointer;font:inherit;font-size:.85rem}
+.tag.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:6px;margin-bottom:8px}
+.item{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-decoration:none;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.item img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bd);flex:none}
+.t{font-weight:600;overflow-wrap:anywhere}.m{font-size:.8rem;color:var(--sub)}
+.pen{flex:none;width:44px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font-size:1.1rem;cursor:pointer}
+.jp{text-align:center;font-weight:700;margin:8px 0 0}
+.rl{position:relative;width:100%;padding:12px;border-radius:12px;border:4px solid transparent;background:linear-gradient(#D7FAD7,#D7FAD7) padding-box,linear-gradient(90deg,#ff5f6d,#ffc371,#fff56d,#7bed9f,#70a1ff,#a29bfe,#ff6ec7,#ff5f6d) border-box;background-size:auto,300% 100%;animation:rbw 4s linear infinite;color:#2b2622;font:inherit;font-weight:600;cursor:pointer;margin:6px 0 10px}
+.rl::before,.rl::after{content:"✨";position:absolute;font-size:1.1rem;animation:tw 1.2s ease-in-out infinite;pointer-events:none}
+.rl::before{top:-10px;left:-4px}
+.rl::after{bottom:-10px;right:-4px;animation-delay:.6s}
+.rl:disabled{opacity:.7}
+.rr:empty{display:none}
+.rr{position:relative;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff5f6d,#ffc371,#fff56d,#7bed9f,#70a1ff,#a29bfe,#ff6ec7,#ff5f6d) border-box;background-size:auto,300% 100%;color:#111;border:4px solid transparent;border-radius:14px;padding:14px;margin-bottom:12px;text-align:center;animation:rbw 4s linear infinite}
+.rr::before,.rr::after{content:"✨";position:absolute;font-size:1.2rem;animation:tw 1.2s ease-in-out infinite}
+.rr::before{top:-12px;left:-6px}
+.rr::after{bottom:-12px;right:-6px;animation-delay:.6s}
+@keyframes rbw{to{background-position:0 0,300% 0}}
+@keyframes tw{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.2) rotate(20deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.rr,.rr::before,.rr::after,.rl,.rl::before,.rl::after{animation:none}}
+.rr .m{color:#555}
+.rr .t{font-size:1.05rem}
+.rr a{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:10px;background:#D7FAD7;border:1px solid #8fcf8f;color:#2b2622;text-decoration:none;font-weight:600}
+.empty{color:var(--sub);text-align:center;padding:24px}
+#ed{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto}
+#ed[hidden]{display:none}
+#ed .in{max-width:860px;margin:0 auto}
+#ed label{display:block;font-size:.8rem;color:var(--sub);margin:8px 0 4px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.btns .pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--bd);border-radius:999px;padding:2px 4px 2px 12px;background:var(--card);font-size:.85rem}
+.cb{border:0;background:none;color:var(--tx);cursor:pointer;padding:6px 7px;font-size:.8rem}
+.cb:disabled{opacity:.3}
+.addrow{display:flex;gap:6px}
+.addrow button{padding:0 18px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.btns a{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}
+.msg{color:var(--ac);font-size:.85rem;margin-top:8px}
+</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head><body><main>
+<p class="note">選択したら該当部分の動画へ移動します。元配信も併せてご覧ください。</p>
+<input id="q" type="search" placeholder="名前で検索">
+<div class="tags" id="tags"></div>
+<button id="rl" class="rl">きゅいーんきゅーんきゅいーん</button>
+<div id="rr" class="rr"></div>
+<div id="list"></div>
+</main>
+<div id="ed" hidden=""></div>
+<script type="application/json" id="data">{"items":[["七七ちゃん欲しさに","lI3_WQar3xU",267,["セリフ"]],["原神オープニングと共鳴","lI3_WQar3xU",378,["歌"]],["戻りやしたお嬢","IqncGApZDVY",3408,["セリフ"]],["むりむり","7470jFUVQUg",294,["セリフ"]],["ヤブ医者ハジメ","7470jFUVQUg",372,["セリフ"]],["マーリンのセリフ","MBs9hZP5XI0",4062,["セリフ"]],["ファイズのベルトの音声","MBs9hZP5XI0",2591,["セリフ"]],["リスナーのリクエストでASMR","NdaYFJBg2_U",4865,["雑談"]],["ショートコント：カツアゲ","tpnlLicH9hQ",3057,[]],["俺も愛してるよ","W0CodeAImVk",15789,["セリフ"]],["オワリくんによるハロウィンボイス宣伝","W0CodeAImVk",7590,["セリフ"]],["メンヘラとヤンデレ","XyW20b7FX4g",6510,["雑談","セリフ"]],["耳かきボイス","XyW20b7FX4g",6150,["雑談","セリフ"]],["幼馴染の美容師さん","XyW20b7FX4g",5738,["雑談","セリフ"]],["カードゲームアニメの逆転ドローにかける主人公","XyW20b7FX4g",5559,["雑談","セリフ"]],["瀕死の戦士をみとる大将","XyW20b7FX4g",5140,["雑談","セリフ"]],["DVボイス","XyW20b7FX4g",4500,["セリフ","雑談"]],["パチンカスボイス続き","XyW20b7FX4g",4373,["セリフ","雑談"]],["リクエスト•パチンカス","XyW20b7FX4g",4220,["セリフ","雑談"]],["興味をもてぇ　ノブ風","XyW20b7FX4g",1500,["雑談","セリフ"]],["BL声劇","XyW20b7FX4g",7242,["セリフ","雑談"]],["こっちきて","pmxLqsWi6xA",2583,["セリフ"]],["水が気管に入った","pmxLqsWi6xA",9086,["セリフ"]],["いややんさい？ｲﾕｯｻｲ","pmxLqsWi6xA",2547,["セリフ"]],["かじゅあゆやかやさぁ！","pmxLqsWi6xA",2469,["セリフ"]],["きゆを寄越せ！きゆを！","pmxLqsWi6xA",2162,["セリフ"]],["まだ俺のバトルフェイズは終了していないぜ","fjHoyGEdNcE",3557,["麻雀","セリフ"]],["私がきた！","fjHoyGEdNcE",3306,["麻雀","セリフ"]],["みんな〜（二盃口部分）","w4buBSAG5-E",1792,["麻雀","セリフ"]],["がんばろ〜がんばるぞい","w4buBSAG5-E",378,["麻雀","セリフ"]],["二盃口ぺこ","w4buBSAG5-E",1695,["麻雀","セリフ"]],["シーキャリアダウン","N4Anqt1Gibk",22490,["セリフ"]],["WE GOTTA POWAR","0eEkCHghuh4",8350,["麻雀","歌"]],["これはストレートレース","4Lpz5o8a7ec",38050,["フォルツァホライゾン","セリフ"]],["道なき道をゆくそれが","4Lpz5o8a7ec",30806,["セリフ","フォルツァホライゾン"]],["俺が通った道が","4Lpz5o8a7ec",30820,["フォルツァホライゾン","セリフ"]],["マグナム","4Lpz5o8a7ec",14967,["フォルツァホライゾン","セリフ"]],["パチスロ牙狼","4Lpz5o8a7ec",14843,["セリフ","歌","フォルツァホライゾン"]],["新人ライバーの渋谷ハジメです","IhLO2YZgSR8",0,["雑談"]],["子どもは寝る時間だよ","arJjVlDBx_w",1600,["雑談","セリフ"]],["美術準備室","MzqBqcJRG5U",6135,["セリフ","キルリレー"]],["カエルぴょこぴょこ","MzqBqcJRG5U",5995,["キルリレー","セリフ"]],["ちゅーちゅー","MzqBqcJRG5U",5849,["キルリレー","セリフ"]],["みゃーみゃーごろろ","MzqBqcJRG5U",5783,["セリフ"]],["わんわんがるる","MzqBqcJRG5U",5728,["セリフ","キルリレー"]],["にゃにゃにゃー","MzqBqcJRG5U",5674,["セリフ","キルリレー"]],["ひとたらし","6Hj3qcKcAzI",13358,["フォルツァホライゾン","歌"]],["BOOGEYVOXX全国ツアー大阪にいった","b1EZ8OSYDIc",3340,["雑談","童貞","セリフ"]],["詠太君が消えて涙目ハジキ","dW8OG2Z5024",17349,["マイクラ","セリフ"]],["村人ににすぎている","dW8OG2Z5024",7430,["マイクラ","真似"]],["クレジットカードを召喚","2JvV9gLTtcY",1870,["遊戯王","セリフ"]],["まぁまぁ落ち着けよ","2JvV9gLTtcY",401,["遊戯王","セリフ"]],["ジャック•ザ•リッパー","Vfkbr3fUVCA",3716,["雑談","歌"]],["WHITE BREATH","Vfkbr3fUVCA",1293,["雑談","歌"]],["村人に似すぎている②","dW8OG2Z5024",5250,["マイクラ","真似"]],["えぇ、どこぉ","6Hj3qcKcAzI",16864,["フォルツァホライゾン","セリフ","かわいい"]],["似すぎている北もの北","0eEkCHghuh4",6999,["麻雀","セリフ"]],["チートイが事務所の前うろうろ","0eEkCHghuh4",7567,["麻雀","セリフ"]],["なにぃ","0eEkCHghuh4",6702,["麻雀","セリフ"]],["好きすぎて滅　IRIS OUT","0eEkCHghuh4",9078,["歌","麻雀"]],["ウィーアー！","0eEkCHghuh4",9815,["歌","麻雀"]],["純恋歌","0eEkCHghuh4",8669,["麻雀","歌"]],["バタフライ","0eEkCHghuh4",8505,["麻雀","歌"]],["WE GOTTA POWER","q5GiylkUV-0",8816,["麻雀","歌"]],["ドパガキ用ラピュタ","RgYHOOHWQQs",2550,["雑談","セリフ"]],["宇宙戦艦やまと","arJjVlDBx_w",2556,["雑談","歌"]],["グラコロ","q5GiylkUV-0",4548,["雑談","歌"]],["優しいごめんね","q5GiylkUV-0",4392,["雑談","セリフ"]],["サリアの歌","q5GiylkUV-0",25,["雑談","口笛"]],["健屋さんの台本","maKSGdgHjE8",1337,["セリフ","マイクラ"]],["働いて","maKSGdgHjE8",2900,["マイクラ","セリフ"]],["ワー車高ひくいー","Hs7HW-K0tEs",834,["PAであいましょう","セリフ"]],["かっこいいと思います","Hs7HW-K0tEs",1278,["PAであいましょう","セリフ"]],["ひとりごつ","o40CMg4vrzw",50,["GTA","歌"]],["目の前に3台あるじゃろ","o40CMg4vrzw",4472,["セリフ","GTA"]],["収容されるねこです","Fto7osQAhzU",2296,["GTA","反応"]],["現地民の電話を日本語で吹き替える","OYNtoCxqsDU",16605,["GTA","セリフ"]],["血糖値爆上がり","rnyD7dyNl_Q",15789,["GTA","セリフ"]],["あにころにとんでけー（おはぎちゃんのモノマネ）","QzPkvHJJijA",5375,["GTA","セリフ"]],["とんでけ〜①","coRlsJq8inY",1840,["GTA","セリフ"]],["とんでけ〜②","coRlsJq8inY",38258,["GTA","セリフ"]],["てんてけてんてーん","DnDZ3pMLoWI",8070,["GTA","歌"]],["てんてけてんてーん②","DnDZ3pMLoWI",20763,["GTA","歌"]],["ねこちゃんのけんか","317BW2ATzoE",4238,["GTA"]],["父さんな‥","317BW2ATzoE",16663,["GTA","セリフ"]],["関西のおかんとギャングのキッズ","rwsEga2NUew",1174,["GTA","セリフ"]],["ねこまがダディダディ","rwsEga2NUew",2341,["GTA","歌"]],["愛スクリーム①","YAQljqNNuNA",5996,["GTA","歌"]],["愛スクリーム②","YAQljqNNuNA",8914,["GTA","歌"]],["神父さんの練習①","YAQljqNNuNA",6398,["GTA","セリフ"]],["神父さんの練習②","YAQljqNNuNA",7880,["GTA","セリフ"]],["神父さんの練習③","YAQljqNNuNA",8524,["GTA","セリフ"]],["神父さんの練習（聖書をもって）④","YAQljqNNuNA",8755,["GTA","セリフ"]],["神父さんの練習⑤（EMSで）","YAQljqNNuNA",10977,["GTA","セリフ"]],["神父さんの練習⓺（始まる前）","YAQljqNNuNA",13712,["GTA","セリフ"]],["足パンパンマン","arJjVlDBx_w",43,["雑談","セリフ"]],["チューチュー大学","RgYHOOHWQQs",501,["雑談","セリフ"]],["女帝","RgYHOOHWQQs",2295,["雑談","セリフ"]],["本番のしんぷそん","YAQljqNNuNA",15839,["GTA","セリフ"]],["ドーラ","RgYHOOHWQQs",2368,["雑談","セリフ"]],["月はでているか","RgYHOOHWQQs",2852,["セリフ","雑談"]],["4280円","RgYHOOHWQQs",3547,["雑談","セリフ"]],["ｴｰｳわしの鍵がー","cPzDJ4LIaj8",0,["GTA","セリフ"]],["これでまければチームの笑いものだ","6VNqZLcNHAI",5812,["フォルツァホライゾン","セリフ"]],["かっこいい俺のチェイサー","6VNqZLcNHAI",980,["フォルツァホライゾン","セリフ"]]],"extra":["キルリレー"]}</script>
+<script>
+const DATA=JSON.parse(document.getElementById("data").textContent);
+const D=DATA.items.map(([n,v,s,t],i)=>({i,n,v,s,t}));
+const extra=DATA.extra||[];
+let tag="",q="",sel=-1,art=null,busy=false;
+const $=id=>document.getElementById(id);
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=x=>String(x).padStart(2,"0");return (h?h+":":"")+p(m)+":"+p(c)};
+const allTags=()=>[...new Set([...D.flatMap(d=>d.t),...extra])];
+function drawTags(){const tg=$("tags");tg.innerHTML="";["すべて",...allTags()].forEach(t=>{const b=document.createElement("button");b.className="tag"+((t==="すべて"?"":t)===tag?" on":"");b.textContent=t;b.onclick=()=>{tag=t==="すべて"?"":t;drawTags();draw()};tg.appendChild(b)})}
+function draw(){const L=$("list");L.innerHTML="";const r=D.filter(d=>(!tag||d.t.includes(tag))&&(!q||d.n.includes(q)));
+if(!r.length){L.innerHTML='<div class="empty">見つかりませんでした</div>';return}
+r.forEach(d=>{const row=document.createElement("div");row.className="row";
+const a=document.createElement("a");a.className="item";a.href="https://youtu.be/"+d.v+"?t="+d.s;a.target="_blank";a.rel="noopener";
+a.innerHTML='<img loading="lazy" alt="" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/'+d.v+'/mqdefault.jpg"><div><div class="t"></div><div class="m"></div></div>';
+const im=a.querySelector("img");im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src="https://img.youtube.com/vi/"+d.v+"/hqdefault.jpg"}};
+a.querySelector(".t").textContent=d.n;a.querySelector(".m").textContent=fmt(d.s)+"　"+d.t.join(" ");
+a.onclick=ev=>{if(art){ev.preventDefault();openEd(d.i)}};if(d.i===sel)a.style.borderColor="var(--ac)";
+row.appendChild(a);
+L.appendChild(row)})}
+function openEd(i){sel=i;draw();const d=D[i],ed=$("ed");let tags=[...d.t];ed.hidden=false;ed.innerHTML="";
+const w=document.createElement("div");w.className="in";ed.appendChild(w);
+const mk=(el,cls,txt)=>{const e=document.createElement(el);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+w.appendChild(mk("label","","タイトル"));
+const ti=mk("input");ti.value=d.n;w.appendChild(ti);
+w.appendChild(mk("label","","タグ（◀▶で並び替え、×で削除）"));
+const box=mk("div","tags");w.appendChild(box);
+w.appendChild(mk("label","","タグを追加"));
+const ar=mk("div","addrow");const ni=mk("input");ni.placeholder="新しいタグ";const ab=mk("button","","追加");ab.type="button";ar.append(ni,ab);w.appendChild(ar);
+const sg=mk("div","tags");w.appendChild(sg);
+const bt=mk("div","btns");const op=mk("a","","動画を開く");op.href="https://youtu.be/"+d.v+"?t="+d.s;op.target="_blank";op.rel="noopener";
+const cl=mk("button","","閉じる");cl.type="button";const sv=mk("button","pri","保存");sv.type="button";bt.append(op,cl,sv);
+const msg=mk("div","msg");w.append(bt,msg);
+const redraw=()=>{box.innerHTML="";
+tags.forEach((t,k)=>{const c=mk("span","chip");c.appendChild(mk("span","",t));
+const lb=mk("button","cb","◀");lb.type="button";lb.disabled=k===0;lb.onclick=()=>{[tags[k-1],tags[k]]=[tags[k],tags[k-1]];redraw()};
+const rb=mk("button","cb","▶");rb.type="button";rb.disabled=k===tags.length-1;rb.onclick=()=>{[tags[k+1],tags[k]]=[tags[k],tags[k+1]];redraw()};
+const xb=mk("button","cb","×");xb.type="button";xb.onclick=()=>{tags.splice(k,1);redraw()};
+c.append(lb,rb,xb);box.appendChild(c)});
+if(!tags.length)box.appendChild(mk("span","m","タグなし"));
+sg.innerHTML="";allTags().filter(t=>!tags.includes(t)).forEach(t=>{const b=mk("button","tag","+ "+t);b.type="button";b.onclick=()=>{tags.push(t);redraw()};sg.appendChild(b)})};
+const add=()=>{const t=ni.value.replace(/^[#＃]+/,"").trim();if(t&&!tags.includes(t))tags.push(t);ni.value="";redraw()};
+ab.onclick=add;ni.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
+redraw();
+cl.onclick=()=>{sel=-1;ed.hidden=true;ed.innerHTML="";draw()};
+sv.onclick=async()=>{if(busy)return;const n=ti.value.trim();if(!n){msg.textContent="タイトルを入れてください";return}
+busy=true;d.n=n;d.t=[...tags];sv.textContent="保存中…";
+try{await persist()}catch(e){busy=false;sv.textContent="保存";msg.textContent=(e&&(e.code==="not_writer"||e.code==="not_granted"))?"この操作は編集権限のある人だけができます":"保存できませんでした。もう一度お試しください"}}}
+async function persist(){const c=document.documentElement.cloneNode(true);
+["list","tags","rr"].forEach(id=>{c.querySelector("#"+id).innerHTML=""});const rb=c.querySelector("#rl");rb.removeAttribute("disabled");rb.textContent="きゅいーんきゅーんきゅいーん";c.querySelector("#rr").className="rr";
+const e=c.querySelector("#ed");e.innerHTML="";e.setAttribute("hidden","");
+c.querySelector("#data").textContent=JSON.stringify({items:D.map(d=>[d.n,d.v,d.s,d.t]),extra}).replace(/</g,"\\u003c");
+await art.publish("<!DOCTYPE html>\n"+c.outerHTML)}
+const filt=()=>D.filter(d=>(!tag||d.t.includes(tag))&&(!q||d.n.includes(q)));
+let spin=null;
+function showR(d,sp){const b=$("rr");b.innerHTML="";b.className="rr"+(sp?"":" done");
+const t=document.createElement("div");t.className="t";t.textContent=d.n;const m=document.createElement("div");m.className="m";m.textContent=fmt(d.s)+"　"+d.t.join(" ");b.append(t,m);
+if(!sp){const a=document.createElement("a");a.href="https://youtu.be/"+d.v+"?t="+d.s;a.target="_blank";a.rel="noopener";a.textContent="▶ この動画を開く";b.appendChild(a)}}
+function roulette(){if(spin)return;const r=filt(),btn=$("rl");
+if(!r.length){const b=$("rr");b.className="rr";b.textContent="対象の動画がありません";return}
+const win=r[Math.floor(Math.random()*r.length)];btn.disabled=true;let n=0,delay=60;
+const step=()=>{n++;if(n<=22){showR(r[Math.floor(Math.random()*r.length)],true);delay+=n*1.2;spin=setTimeout(step,delay)}else{spin=null;showR(win,false);btn.disabled=false;btn.textContent="もう一度回す"}};step()}
+$("rl").onclick=roulette;
+$("q").oninput=e=>{q=e.target.value.trim();draw()};
+drawTags();draw();
+try{if(window.claude&&claude.use){claude.use("artifact").then(a=>{if(a){art=a;draw()}}).catch(()=>{})}}catch(e){}
+</script>
+</body></html>
